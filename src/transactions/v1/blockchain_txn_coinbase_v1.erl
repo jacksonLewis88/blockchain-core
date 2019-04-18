@@ -1,6 +1,6 @@
 %%%-------------------------------------------------------------------
 %% @doc
-%% == Blockchain Transaction Conbase ==
+%% == Blockchain Transaction Coinbase ==
 %% @end
 %%%-------------------------------------------------------------------
 -module(blockchain_txn_coinbase_v1).
