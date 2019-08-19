@@ -40,7 +40,8 @@
     last_poc_challenge :: undefined | non_neg_integer(),
     last_poc_onion_key_hash :: undefined | binary(),
     nonce = 0 :: non_neg_integer(),
-    version = 0 :: non_neg_integer()
+    version = 0 :: non_neg_integer(),
+    neighbors = [] :: [libp2p_crypto:pubkey_bin()]
 }).
 
 -type gateway() :: #gateway_v1{}.
