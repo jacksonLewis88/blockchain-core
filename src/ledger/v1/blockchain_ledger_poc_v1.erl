@@ -6,11 +6,10 @@
 -module(blockchain_ledger_poc_v1).
 
 -export([
-    new/4,
+    new/3,
     secret_hash/1, secret_hash/2,
     onion_key_hash/1, onion_key_hash/2,
     challenger/1, challenger/2,
-    block_hash/1, block_hash/2,
     serialize/1, deserialize/1,
     find_valid/3,
     rxtx/0, rx/0, tx/0, fail/0
@@ -25,8 +24,7 @@
 -record(poc_v1, {
     secret_hash :: binary(),
     onion_key_hash :: binary(),
-    challenger :: libp2p_crypto:pubkey_bin(),
-    block_hash :: binary()
+    challenger :: libp2p_crypto:pubkey_bin()
 }).
 
 -define(RXTX, rxtx).
@@ -44,13 +42,12 @@
 %% @doc
 %% @end
 %%--------------------------------------------------------------------
--spec new(binary(), binary(), libp2p_crypto:pubkey_bin(), binary()) -> poc().
-new(SecretHash, OnionKeyHash, Challenger, BlockHash) ->
+-spec new(binary(), binary(), libp2p_crypto:pubkey_bin()) -> poc().
+new(SecretHash, OnionKeyHash, Challenger) ->
     #poc_v1{
         secret_hash=SecretHash,
         onion_key_hash=OnionKeyHash,
-        challenger=Challenger,
-        block_hash=BlockHash
+        challenger=Challenger
     }.
 
 %%--------------------------------------------------------------------
@@ -103,22 +100,6 @@ challenger(Challenger, PoC) ->
 
 %%--------------------------------------------------------------------
 %% @doc
-%% @end
-%%--------------------------------------------------------------------
--spec block_hash(poc()) -> binary().
-block_hash(PoC) ->
-    PoC#poc_v1.block_hash.
-
-%%--------------------------------------------------------------------
-%% @doc
-%% @end
-%%--------------------------------------------------------------------
--spec block_hash(binary(), poc()) -> poc().
-block_hash(Challenger, PoC) ->
-    PoC#poc_v1{block_hash=Challenger}.
-
-%%--------------------------------------------------------------------
-%% @doc
 %% Version 1
 %% @end
 %%--------------------------------------------------------------------
@@ -146,8 +127,8 @@ find_valid([], _Challenger, _Secret) ->
     {error, not_found};
 find_valid([PoC|PoCs], Challenger, Secret) ->
     case
-        blockchain_ledger_poc_v1:challenger(PoC) =:= Challenger andalso
-        blockchain_ledger_poc_v1:secret_hash(PoC) =:= crypto:hash(sha256, Secret)
+        ?MODULE:challenger(PoC) =:= Challenger andalso
+        ?MODULE:secret_hash(PoC) =:= crypto:hash(sha256, Secret)
     of
         false -> find_valid(PoCs, Challenger, Secret);
         true -> {ok, PoC}
@@ -195,29 +176,23 @@ new_test() ->
     PoC = #poc_v1{
         secret_hash= <<"some sha256">>,
         onion_key_hash= <<"some key bin">>,
-        challenger = <<"address">>,
-        block_hash = <<"block_hash">>
+        challenger = <<"address">>
     },
-    ?assertEqual(PoC, new(<<"some sha256">>, <<"some key bin">>, <<"address">>, <<"block_hash">>)).
+    ?assertEqual(PoC, new(<<"some sha256">>, <<"some key bin">>, <<"address">>)).
 
 secret_hash_test() ->
-    PoC = new(<<"some sha256">>, <<"some key bin">>, <<"address">>, <<"block_hash">>),
+    PoC = new(<<"some sha256">>, <<"some key bin">>, <<"address">>),
     ?assertEqual(<<"some sha256">>, secret_hash(PoC)),
     ?assertEqual(<<"some sha512">>, secret_hash(secret_hash(<<"some sha512">>, PoC))).
 
 onion_key_hash_test() ->
-    PoC = new(<<"some sha256">>, <<"some key bin">>, <<"address">>, <<"block_hash">>),
+    PoC = new(<<"some sha256">>, <<"some key bin">>, <<"address">>),
     ?assertEqual(<<"some key bin">>, onion_key_hash(PoC)),
     ?assertEqual(<<"some key bin 2">>, onion_key_hash(onion_key_hash(<<"some key bin 2">>, PoC))).
 
 challenger_test() ->
-    PoC = new(<<"some sha256">>, <<"some key bin">>, <<"address">>, <<"block_hash">>),
+    PoC = new(<<"some sha256">>, <<"some key bin">>, <<"address">>),
     ?assertEqual(<<"address">>, challenger(PoC)),
     ?assertEqual(<<"address 2">>, challenger(challenger(<<"address 2">>, PoC))).
-
-block_hash_test() ->
-    PoC = new(<<"some sha256">>, <<"some key bin">>, <<"address">>, <<"block_hash">>),
-    ?assertEqual(<<"block_hash">>, block_hash(PoC)),
-    ?assertEqual(<<"block_hash 2">>, block_hash(block_hash(<<"block_hash 2">>, PoC))).
 
 -endif.
