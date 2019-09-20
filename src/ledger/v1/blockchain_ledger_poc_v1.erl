@@ -127,8 +127,8 @@ find_valid([], _Challenger, _Secret) ->
     {error, not_found};
 find_valid([PoC|PoCs], Challenger, Secret) ->
     case
-        blockchain_ledger_poc_v1:challenger(PoC) =:= Challenger andalso
-        blockchain_ledger_poc_v1:secret_hash(PoC) =:= crypto:hash(sha256, Secret)
+        ?MODULE:challenger(PoC) =:= Challenger andalso
+        ?MODULE:secret_hash(PoC) =:= crypto:hash(sha256, Secret)
     of
         false -> find_valid(PoCs, Challenger, Secret);
         true -> {ok, PoC}
