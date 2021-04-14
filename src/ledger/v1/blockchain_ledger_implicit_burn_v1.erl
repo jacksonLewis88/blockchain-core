@@ -1,9 +1,9 @@
 %%%-------------------------------------------------------------------
 %% @doc
-%% == Blockchain Ledger Implicit Burn Record ==
+%% == Blockchain Implicit Burn ==
 %% @end
 %%%-------------------------------------------------------------------
--module(blockchain_ledger_implicit_burn_v1).
+-module(blockchain_ledger_implicit_burn).
 
 -export([
     new/0, new/1,
@@ -16,11 +16,11 @@
 -include_lib("eunit/include/eunit.hrl").
 -endif.
 
--record(implicit_burn_v1, {
+-record(implicit_burn, {
     fee = 0 :: non_neg_integer()
 }).
 
--type implicit_burn() :: #implicit_burn_v1{}.
+-type implicit_burn() :: #implicit_burn{}.
 
 -export_type([implicit_burn/0]).
 
@@ -30,18 +30,18 @@
 %%--------------------------------------------------------------------
 -spec new() -> implicit_burn().
 new() ->
-    #implicit_burn_v1{}.
+    #implicit_burn{}.
 
 -spec new(non_neg_integer()) -> implicit_burn().
 new(Fee) when Fee /= undefined ->
-    #implicit_burn_v1{fee=Fee}.
+    #implicit_burn{fee=Fee}.
 
 %%--------------------------------------------------------------------
 %% @doc
 %% @end
 %%--------------------------------------------------------------------
 -spec fee(implicit_burn()) -> non_neg_integer().
-fee(#implicit_burn_v1{fee=Fee}) ->
+fee(#implicit_burn{fee=Fee}) ->
     Fee.
 
 %%--------------------------------------------------------------------
@@ -50,7 +50,7 @@ fee(#implicit_burn_v1{fee=Fee}) ->
 %%--------------------------------------------------------------------
 -spec fee(non_neg_integer(), implicit_burn()) -> implicit_burn().
 fee(Fee, ImplicitBurn) ->
-    ImplicitBurn#implicit_burn_v1{fee=Fee}.
+    ImplicitBurn#implicit_burn{fee=Fee}.
 
 %%--------------------------------------------------------------------
 %% @doc
@@ -92,11 +92,11 @@ to_json(ImplicitBurn, _Opts) ->
 -ifdef(TEST).
 
 new_test() ->
-    ImplicitBurn0 = #implicit_burn_v1{
+    ImplicitBurn0 = #implicit_burn{
         fee = 0
     },
     ?assertEqual(ImplicitBurn0, new()),
-    ImplicitBurn1 = #implicit_burn_v1{
+    ImplicitBurn1 = #implicit_burn{
         fee = 1
     },
     ?assertEqual(ImplicitBurn1, new(1)).
