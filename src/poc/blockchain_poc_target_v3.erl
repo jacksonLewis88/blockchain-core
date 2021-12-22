@@ -115,7 +115,7 @@ prob_randomness_wt(Vars) ->
     maps:get(poc_v5_target_prob_randomness_wt, Vars).
 
 
--spec sorted_hex_list(Ledger :: blockchain_ledger_v1:ledger()) -> [h3:h3_index()].
+-spec sorted_hex_list(Ledger :: blockchain_ledger_v1:ledger()) -> [{h3:h3_index(), pos_integer()}].
 sorted_hex_list(Ledger) ->
     %% Grab the list of parent hexes
     {ok, Height} = blockchain_ledger_v1:current_height(Ledger),
